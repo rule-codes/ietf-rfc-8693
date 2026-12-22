@@ -191,6 +191,30 @@ extension `IETF.RFC.8693 Tests`.`Edge Case` {
         }
     }
 
+    @Test(arguments: ["", "a", "a/b:c", "//host:80/a", "?a:b", "#a:b"])
+    func `3 a URI reference without a scheme is refused as a token type identifier`(text: String) {
+        #expect(
+            throws: IETF.RFC.`6749`.Error.invalidParameter(
+                "token type identifier",
+                reason: "must be an absolute URI"
+            )
+        ) {
+            try `IETF.RFC.8693 Tests`.Token.Kind(text)
+        }
+    }
+
+    @Test(arguments: [":a", "1a:b", "urn:a b"])
+    func `3 text that is not a URI is refused as a token type identifier`(text: String) {
+        #expect(
+            throws: IETF.RFC.`6749`.Error.invalidParameter(
+                "token type identifier",
+                reason: "\(IETF.RFC.`3986`.Error.invalidURI(text))"
+            )
+        ) {
+            try `IETF.RFC.8693 Tests`.Token.Kind(text)
+        }
+    }
+
     @Test
     func `2.2.1 a response without issued_token_type is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("issued_token_type")) {

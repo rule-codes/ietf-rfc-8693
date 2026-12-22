@@ -11,13 +11,10 @@ extension IETF.RFC.`8693`.Token {
         }
 
         init(_ rawValue: String, parameter: String) throws(IETF.RFC.`6749`.Error) {
-            let uri: IETF.RFC.`3986`.URI
-            do throws(IETF.RFC.`3986`.Error) {
-                uri = try IETF.RFC.`3986`.URI(rawValue)
-            } catch {
-                throw .invalidParameter(parameter, reason: "\(error)")
+            guard IETF.RFC.`3986`.isValidURI(rawValue) else {
+                throw .invalidParameter(parameter, reason: "\(IETF.RFC.`3986`.Error.invalidURI(rawValue))")
             }
-            guard uri.scheme != nil else {
+            guard Self.hasScheme(rawValue) else {
                 throw .invalidParameter(parameter, reason: "must be an absolute URI")
             }
             self.rawValue = rawValue
@@ -42,6 +39,13 @@ extension IETF.RFC.`8693`.Token.Kind {
     public static let saml2 = Self(__unchecked: "urn:ietf:params:oauth:token-type:saml2")
 
     public static let jwt = Self(__unchecked: "urn:ietf:params:oauth:token-type:jwt")
+}
+
+extension IETF.RFC.`8693`.Token.Kind {
+
+    private static func hasScheme(_ text: String) -> Bool {
+        text.first { ":/?#".contains($0) } == ":"
+    }
 }
 
 extension IETF.RFC.`8693`.Token.Kind: CustomStringConvertible {
