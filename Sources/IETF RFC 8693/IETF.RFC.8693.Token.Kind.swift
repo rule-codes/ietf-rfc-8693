@@ -48,10 +48,6 @@ extension IETF.RFC.`8693`.Token.Kind {
     }
 }
 
-extension IETF.RFC.`8693`.Token.Kind: CustomStringConvertible {
-    public var description: String { rawValue }
-}
-
 extension IETF.RFC.`8693`.Token.Kind {
 
     func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
