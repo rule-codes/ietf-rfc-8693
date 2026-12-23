@@ -88,7 +88,7 @@ extension IETF.RFC.`8693`.Request {
         var resources: [IETF.RFC.`8707`.Resource] = []
         var audiences: [String] = []
         var extensions: [IETF.RFC.`6749`.Parameter] = []
-        for (name, value) in WHATWG.Form_URL_Encoded.parse(body) where !value.isEmpty {
+        for (name, value) in WHATWG.Form_URL_Encoded.Pairs(body) where !value.isEmpty {
             switch name {
             case "resource":
                 resources.append(try IETF.RFC.`8707`.Resource(value))
