@@ -170,6 +170,26 @@ extension `IETF.RFC.8693 Tests`.`Edge Case` {
     }
 
     @Test
+    func `2.1 an empty actor token is refused`() {
+        #expect(throws: IETF.RFC.`6749`.Error.invalidParameter("actor_token", reason: "must not be empty")) {
+            try `IETF.RFC.8693 Tests`.Request(
+                subjectToken: .init("s", kind: .accessToken),
+                actorToken: .init("", kind: .accessToken)
+            )
+        }
+    }
+
+    @Test
+    func `2.1 an empty audience is refused`() {
+        #expect(throws: IETF.RFC.`6749`.Error.invalidParameter("audience", reason: "must not be empty")) {
+            try `IETF.RFC.8693 Tests`.Request(
+                audiences: ["a", ""],
+                subjectToken: .init("s", kind: .accessToken)
+            )
+        }
+    }
+
+    @Test
     func `2.1 an extension that names a defined parameter is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("audience")) {
             try `IETF.RFC.8693 Tests`.Request(
@@ -212,6 +232,31 @@ extension `IETF.RFC.8693 Tests`.`Edge Case` {
             )
         ) {
             try `IETF.RFC.8693 Tests`.Token.Kind(text)
+        }
+    }
+
+    @Test
+    func `2.2.1 a response whose extensions repeat issued_token_type is refused`() throws {
+        let token = try IETF.RFC.`6749`.Token.Response(
+            accessToken: .init("a"),
+            tokenType: .bearer,
+            extensions: ["issued_token_type": .string("urn:ietf:params:oauth:token-type:jwt")]
+        )
+        #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("issued_token_type")) {
+            try `IETF.RFC.8693 Tests`.Response(token: token, issuedTokenType: .accessToken)
+        }
+    }
+
+    @Test
+    func `2.2.1 an issued_token_type that is not a string is refused`() {
+        #expect(
+            throws: IETF.RFC.`6749`.Error.invalidParameter("issued_token_type", reason: "must be a JSON string")
+        ) {
+            try `IETF.RFC.8693 Tests`.Response(
+                decoding: `IETF.RFC.8693 Tests`.bytes(
+                    #"{"access_token":"a","issued_token_type":1,"token_type":"Bearer"}"#
+                )
+            )
         }
     }
 
