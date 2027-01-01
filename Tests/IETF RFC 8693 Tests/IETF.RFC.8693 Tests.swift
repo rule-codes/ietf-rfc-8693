@@ -26,8 +26,8 @@ extension `IETF.RFC.8693 Tests` {
     static let exampleAccessToken =
         "eyJhbGciOiJFUzI1NiIsImtpZCI6IjllciJ9.eyJhdWQiOiJodHRwczovL2JhY2tlbmQuZXhhbXBsZS5jb20iLCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZXhwIjoxNDQxOTE3NTkzLCJpYXQiOjE0NDE5MTc1MzMsInN1YiI6ImJkY0BleGFtcGxlLmNvbSIsInNjb3BlIjoiYXBpIn0.40y3ZgQedw6rxf59WlwHDD9jryFOr0_Wh3CGozQBihNBhnXEQgU85AI9x3KmsPottVMLPIWvmDCMy5-kdXjwhw"
 
-    static func bytes(_ text: String) -> [UInt8] {
-        Array(text.utf8)
+    static func bytes(_ text: String) -> [Byte] {
+        [Byte](utf8: text)
     }
 }
 
@@ -266,6 +266,20 @@ extension `IETF.RFC.8693 Tests`.`Edge Case` {
             try `IETF.RFC.8693 Tests`.Response(
                 decoding: `IETF.RFC.8693 Tests`.bytes(#"{"access_token":"a","token_type":"Bearer"}"#)
             )
+        }
+    }
+
+    @Test
+    func `2.2.1 a response that is not one JSON object is refused`() {
+        #expect(throws: IETF.RFC.`6749`.Error.notAnObject) {
+            try `IETF.RFC.8693 Tests`.Response(decoding: `IETF.RFC.8693 Tests`.bytes("[]"))
+        }
+        let error = #expect(throws: IETF.RFC.`6749`.Error.self) {
+            try `IETF.RFC.8693 Tests`.Response(decoding: `IETF.RFC.8693 Tests`.bytes("{"))
+        }
+        guard case .invalidJSON = error else {
+            Issue.record("expected the error of the parser, got \(String(describing: error))")
+            return
         }
     }
 }
