@@ -53,13 +53,6 @@ extension IETF.RFC.`8693`.Response {
     }
 
     public init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`6749`.Error) {
-        let value: IETF.RFC.`8259`.Value
-        do throws(IETF.RFC.`8259`.Error) {
-            value = try IETF.RFC.`8259`.Decode.parse(Array(bytes))
-        } catch {
-            throw .invalidJSON(error)
-        }
-        guard let object = value.object else { throw .notAnObject }
-        try self.init(json: object)
+        try self.init(json: IETF.RFC.`6749`.Token.Response(decoding: bytes).json)
     }
 }
